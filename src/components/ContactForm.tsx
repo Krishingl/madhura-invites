@@ -128,12 +128,73 @@ export const ContactForm: React.FC<ContactFormProps> = ({ prefill }) => {
 
     setStatus('submitting');
     try {
-      // Simulate brief async confirmation while storing inquiry summary locally for user follow-up
-      await new Promise((resolve) => setTimeout(resolve, 650));
+      const subject = `New Madhura Invites Inquiry — ${values.customerName.trim()} (${values.eventType})`;
+      const accessKey = siteConfig.contact.web3formsAccessKey.trim();
+
+      if (accessKey) {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject,
+            from_name: 'Madhura Invites Website',
+            name: values.customerName.trim(),
+            email: values.email.trim(),
+            whatsapp_number: values.whatsappNumber.trim(),
+            event_type: values.eventType,
+            selected_package: values.selectedPackage,
+            preferred_language: values.preferredLanguage,
+            event_date: values.eventDate,
+            additional_requirements: values.additionalRequirements.trim() || 'None',
+          }),
+        });
+        const data = (await res.json()) as { success?: boolean; message?: string };
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Could not submit inquiry.');
+        }
+      } else {
+        const res = await fetch(
+          `https://formsubmit.co/ajax/${encodeURIComponent(siteConfig.contact.email)}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              'Customer Name': values.customerName.trim(),
+              Email: values.email.trim(),
+              'WhatsApp Number': values.whatsappNumber.trim(),
+              'Event Type': values.eventType,
+              'Selected Package': values.selectedPackage,
+              'Preferred Language': values.preferredLanguage,
+              'Event Date': values.eventDate,
+              'Additional Requirements': values.additionalRequirements.trim() || 'None',
+              _subject: subject,
+              _replyto: values.email.trim(),
+              _template: 'table',
+              _autoresponse:
+                'Namaste! Thank you for reaching out to Madhura Invites. We have received your celebration details and will connect with you shortly via WhatsApp or Email. | नमस्ते! मधुर आमंत्रण (Madhura Invites) से जुड़ने के लिए धन्यवाद। आपका विवरण हमें प्राप्त हो गया है, हमारी टीम शीघ्र ही आपसे संपर्क करेगी।',
+            }),
+          }
+        );
+        const data = (await res.json()) as { success?: boolean | string; message?: string };
+        const isSuccess = res.ok && (data.success === true || data.success === 'true');
+        if (!isSuccess) {
+          throw new Error(data.message || 'Could not send email inquiry.');
+        }
+      }
+
       setStatus('success');
     } catch {
       setStatus('error');
-      setSubmitErrorMsg('Something went wrong while preparing your enquiry. Please try WhatsApp directly.');
+      setSubmitErrorMsg(
+        'We could not submit the form automatically right now. Please click "Enquire on WhatsApp" below or email madhurainvites@gmail.com directly.'
+      );
     }
   };
 
@@ -255,7 +316,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ prefill }) => {
               className="rounded-3xl bg-[#FFFFFF] border border-[#C8A45D]/40 p-6 sm:p-9 shadow-[0_14px_40px_rgba(53,37,31,0.06)]"
             >
               {status === 'success' ? (
-                <div className="py-8 text-center space-y-4">
+                <div className="py-6 sm:py-8 text-center space-y-5">
                   <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
                     <CheckCircle2 className="h-9 w-9" />
                   </div>
@@ -265,14 +326,24 @@ export const ContactForm: React.FC<ContactFormProps> = ({ prefill }) => {
                   >
                     Thank You, {values.customerName}!
                   </h3>
-                  <p className="mx-auto max-w-lg text-sm sm:text-base text-[#6A534A] leading-relaxed">
-                    Your inquiry for{' '}
+                  <p className="mx-auto max-w-xl text-sm sm:text-base text-[#35251F] leading-relaxed">
+                    We have received your celebration details for{' '}
                     <span className="font-semibold text-[#671F32]">{values.eventType}</span> (
-                    <span className="font-semibold">{values.selectedPackage}</span>) has been
-                    prepared. For fastest response, send this brief directly to our WhatsApp design
-                    desk below.
+                    <span className="font-semibold">{values.selectedPackage}</span>). Thank you for
+                    choosing Madhura Invites — our design team will connect with you shortly via
+                    WhatsApp or email.
                   </p>
-                  <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <div className="mx-auto max-w-xl rounded-2xl bg-[#FFF9F0] border border-[#C8A45D]/40 px-5 py-4">
+                    <p
+                      style={{ fontFamily: 'var(--font-devanagari)' }}
+                      className="text-sm sm:text-base text-[#671F32] font-medium leading-relaxed"
+                    >
+                      नमस्ते {values.customerName} जी, मधुर आमंत्रण (Madhura Invites) से जुड़ने के
+                      लिए हार्दिक धन्यवाद! आपका विवरण हमें प्राप्त हो गया है। हमारी डिज़ाइन टीम
+                      शीघ्र ही आपसे व्हाट्सऐप या ईमेल द्वारा संपर्क करेगी।
+                    </p>
+                  </div>
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                     <a
                       href={whatsappSummaryUrl}
                       target="_blank"
@@ -280,14 +351,26 @@ export const ContactForm: React.FC<ContactFormProps> = ({ prefill }) => {
                       className="inline-flex items-center gap-2 rounded-full bg-[#671F32] px-7 py-3.5 text-sm font-semibold text-[#FFF9F0] hover:bg-[#4A0C16] transition-all shadow-md"
                     >
                       <MessageCircle className="h-4 w-4 text-[#E2C685]" />
-                      Send Brief on WhatsApp
+                      Chat on WhatsApp Now
                     </a>
                     <button
                       type="button"
-                      onClick={() => setStatus('idle')}
+                      onClick={() => {
+                        setValues({
+                          customerName: '',
+                          email: '',
+                          whatsappNumber: '',
+                          eventType: 'Wedding',
+                          selectedPackage: 'CELEBRATION BUNDLE – ₹999',
+                          preferredLanguage: 'English',
+                          eventDate: '',
+                          additionalRequirements: '',
+                        });
+                        setStatus('idle');
+                      }}
                       className="rounded-full border border-[#C8A45D] px-6 py-3.5 text-sm font-medium text-[#35251F] hover:bg-[#FFF9F0] cursor-pointer"
                     >
-                      Edit Details
+                      Submit Another Inquiry
                     </button>
                   </div>
                 </div>
@@ -296,10 +379,21 @@ export const ContactForm: React.FC<ContactFormProps> = ({ prefill }) => {
                   {status === 'error' && submitErrorMsg && (
                     <div
                       role="alert"
-                      className="flex items-center gap-2.5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800"
                     >
-                      <AlertCircle className="h-4 w-4 shrink-0" />
-                      <span>{submitErrorMsg}</span>
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                        <span>{submitErrorMsg}</span>
+                      </div>
+                      <a
+                        href={whatsappSummaryUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 shrink-0 rounded-full bg-[#671F32] px-4 py-1.5 text-xs font-semibold text-[#FFF9F0] hover:bg-[#4A0C16]"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Enquire on WhatsApp
+                      </a>
                     </div>
                   )}
 
@@ -497,7 +591,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ prefill }) => {
                     >
                       <Send className="h-4 w-4 text-[#E2C685]" />
                       {status === 'submitting'
-                        ? 'Preparing Your Brief...'
+                        ? 'Sending Your Inquiry...'
                         : "Let's Create Something Beautiful"}
                     </button>
                   </div>

@@ -12,6 +12,7 @@ export const siteConfig = {
     instagramUrl: import.meta.env.VITE_INSTAGRAM_URL || 'https://instagram.com/madhurainvites',
     studioCity: 'Pune & Mumbai, India',
     workingHours: 'Mon – Sat, 10:00 AM – 7:30 PM IST',
+    web3formsAccessKey: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '',
   },
 } as const;
 
