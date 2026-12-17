@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Production & build artifacts
+dist/
+*.tsbuildinfo
+madhura-invites-upload.zip
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs & editor files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/

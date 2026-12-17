@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #FFF9F0;
+  --color-ivory-soft: #F7EFE2;
+  --color-gold: #C8A45D;
+  --color-gold-light: #E2C685;
+  --color-gold-dark: #9E7B36;
+  --color-maroon: #671F32;
+  --color-maroon-deep: #4A0C16;
+  --color-blush: #EBCFD0;
+  --color-blush-soft: #F6E4E5;
+  --color-brown: #35251F;
+  --color-brown-muted: #6A534A;
+  --color-white: #FFFFFF;
+
+  --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-crest: "Cinzel", "Playfair Display", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFF9F0;
+    color: #35251F;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #FFF9F0;
+    color: #35251F;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    color: #35251F;
+  }
+}
+
+/* Subtle handmade cotton paper grain overlay */
+.paper-texture {
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(200, 164, 93, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 82% 75%, rgba(235, 207, 208, 0.14) 0%, transparent 48%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(53, 37, 31, 0.012) 0px,
+      rgba(53, 37, 31, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Traditional ornamental filigree hairline border */
+.gold-hairline {
+  border: 1px solid rgba(200, 164, 93, 0.38);
+}
+
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(200, 164, 93, 0.65) 50%, transparent 100%);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF9F0;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 164, 93, 0.45);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #671F32;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
