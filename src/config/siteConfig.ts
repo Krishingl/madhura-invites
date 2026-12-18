@@ -2,7 +2,7 @@ export const siteConfig = {
   brandName: 'Madhura Invites',
   tagline: 'Your Moments, Our Designs, Memories Forever.',
   footerTagline: 'Making Every Celebration More Beautiful.',
-  domain: 'madhurainvites.in',
+  domain: 'madhurainvites.com',
   // Configurable studio contact details
   contact: {
     whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER || '919518971585',

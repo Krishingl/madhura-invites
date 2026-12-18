@@ -12,7 +12,7 @@ This document summarizes everything designed, built, configured, and deployed to
 - **Local Project Folder**: `C:\Users\HP\Desktop\madhurainvites\mi websites`
 - **GitHub Repository**: `https://github.com/Krishingl/madhura-invites` (Branch: `main`, Initial Commit: `4ffec5f`)
 - **Live Vercel URL**: `https://madhura-invite.vercel.app`
-- **Custom Domain**: Connected from **Northwest Registered Agent** to Vercel (`madhuarainvites.com` / `www.madhuarainvites.com` configured in Vercel Domains)
+- **Custom Domain**: `madhurainvites.com` / `www.madhurainvites.com` (Registered via Northwest Registered Agent, connected to Vercel)
 
 ---
 
