@@ -1,5 +1,6 @@
 export type InvitationCategory =
   | 'All'
+  | 'Marathi'
   | 'Wedding'
   | 'Engagement'
   | 'Haldi'
@@ -13,7 +14,9 @@ export interface InvitationDesign {
   id: string;
   title: string;
   subtitleDevanagari?: string;
-  category: Exclude<InvitationCategory, 'All'>;
+  category: Exclude<InvitationCategory, 'All' | 'Marathi'>;
+  isMarathi?: boolean;
+  gatePresetKey?: 'marathiRoyal' | 'udaipurPalace' | 'modernPastel' | 'grandReception';
   styleTag: 'Traditional' | 'Modern' | 'Animated' | 'Website';
   startingPrice: string;
   priceNumeric: number;
@@ -41,6 +44,7 @@ export interface InvitationDesign {
 
 export const INVITATION_CATEGORIES: InvitationCategory[] = [
   'All',
+  'Marathi',
   'Wedding',
   'Engagement',
   'Haldi',
@@ -53,10 +57,39 @@ export const INVITATION_CATEGORIES: InvitationCategory[] = [
 
 export const INVITATION_DESIGNS: InvitationDesign[] = [
   {
+    id: 'shahi-marathi-lagnapatrika',
+    title: 'Shahi Marathi Lagna Patrika',
+    subtitleDevanagari: '॥ श्री गणेशाय नमः ॥ • शुभमंगल',
+    category: 'Wedding',
+    isMarathi: true,
+    gatePresetKey: 'marathiRoyal',
+    styleTag: 'Website',
+    startingPrice: '₹999',
+    priceNumeric: 999,
+    recommendedPackage: 'PREMIUM – ₹1,999',
+    imageKey: 'royal-wedding',
+    cardTheme: 'light',
+    sampleCouple: 'आदित्य व सई',
+    sampleOccasion: 'शाही मराठी लग्न सोहळा',
+    sampleDate: '२८ डिसेंबर २०२६ • दु. १२:१५ वा.',
+    sampleVenue: 'ढेपे वाडा, पुणे',
+    turnaround: '3 Working Days',
+    languages: ['Marathi (मराठी)', 'English', 'Hindi'],
+    formats: ['Gate-Opening Web Invite', 'Background Music', 'WhatsApp Card'],
+    description:
+      'Authentic Marathi lagna patrika featuring royal palace gate opening, classical shehnai background music, Mangalashtak timings, and pure Devanagari calligraphy.',
+    highlights: [
+      'Interactive 3D palace doors with "द्वार उघडा" reveal & soft background music',
+      'Respectful Marathi family phrasing (चि. / चि. सौ. कां. / आपले नम्र)',
+      'Live countdown, Halad-Sangeet-Lagna schedule & Google Maps pin',
+    ],
+  },
+  {
     id: 'udaipur-jharokha-wedding',
     title: 'Udaipur Rajwadi Jharokha',
     subtitleDevanagari: 'शुभ विवाह',
     category: 'Wedding',
+    gatePresetKey: 'udaipurPalace',
     styleTag: 'Traditional',
     startingPrice: '₹499',
     priceNumeric: 499,
@@ -83,6 +116,8 @@ export const INVITATION_DESIGNS: InvitationDesign[] = [
     title: 'Peshwai Mangalashtak Suite',
     subtitleDevanagari: 'सप्रेम नमस्कार',
     category: 'Wedding',
+    isMarathi: true,
+    gatePresetKey: 'grandReception',
     styleTag: 'Animated',
     startingPrice: '₹1,999',
     priceNumeric: 1999,
@@ -105,10 +140,39 @@ export const INVITATION_DESIGNS: InvitationDesign[] = [
     ],
   },
   {
+    id: 'paithani-sakharpuda-marathi',
+    title: 'Paithani Sakharpuda Patrika',
+    subtitleDevanagari: 'शुभ साखरपुडा निमंत्रण',
+    category: 'Engagement',
+    isMarathi: true,
+    gatePresetKey: 'marathiRoyal',
+    styleTag: 'Traditional',
+    startingPrice: '₹499',
+    priceNumeric: 499,
+    recommendedPackage: 'CELEBRATION BUNDLE – ₹999',
+    imageKey: 'mehendi-emerald',
+    cardTheme: 'light',
+    sampleCouple: 'प्रणव व ऋतुजा',
+    sampleOccasion: 'साखरपुडा व स्नेहभोजन',
+    sampleDate: '१८ जानेवारी २०२७ • सायं. ५:०० वा.',
+    sampleVenue: 'सह्याद्री हेरिटेज, नाशिक',
+    turnaround: '3 Working Days',
+    languages: ['Marathi (मराठी)', 'English'],
+    formats: ['WhatsApp Card (PNG)', 'Gate-Opening Web Option', 'Map Link'],
+    description:
+      'Inspired by Maharashtrian Paithani lotus motifs and emerald silk borders, crafted specifically for Sakharpuda and Haldi ceremonies.',
+    highlights: [
+      'Traditional Marathi Sakharpuda & Kelvan wording included',
+      'Upgradeable to interactive gate opening with background music',
+      'High-clarity mobile card for effortless WhatsApp sharing',
+    ],
+  },
+  {
     id: 'blush-jasmine-engagement',
     title: 'Sagai Botanical Blush',
     subtitleDevanagari: 'शुभ साखरपुडा',
     category: 'Engagement',
+    gatePresetKey: 'modernPastel',
     styleTag: 'Modern',
     startingPrice: '₹499',
     priceNumeric: 499,
@@ -135,6 +199,7 @@ export const INVITATION_DESIGNS: InvitationDesign[] = [
     title: 'Genda Phool Haldi Morning',
     subtitleDevanagari: 'हळद समारंभ',
     category: 'Haldi',
+    isMarathi: true,
     styleTag: 'Traditional',
     startingPrice: '₹499',
     priceNumeric: 499,
@@ -211,8 +276,9 @@ export const INVITATION_DESIGNS: InvitationDesign[] = [
   {
     id: 'griha-pravesh-kalash',
     title: 'Mangal Kalash Griha Pravesh',
-    subtitleDevanagari: 'गृहप्रवेश आमंत्रण',
+    subtitleDevanagari: 'वास्तुशांत व गृहप्रवेश',
     category: 'Housewarming',
+    isMarathi: true,
     styleTag: 'Traditional',
     startingPrice: '₹499',
     priceNumeric: 499,
@@ -236,9 +302,10 @@ export const INVITATION_DESIGNS: InvitationDesign[] = [
   },
   {
     id: 'godh-bharai-cradle',
-    title: 'Kusum Cradle Godh Bharai',
-    subtitleDevanagari: 'डोहाळे जेवण',
+    title: 'Kusum Cradle Dohale Jevan',
+    subtitleDevanagari: 'डोहाळे जेवण व गोद भराई',
     category: 'Baby Shower',
+    isMarathi: true,
     styleTag: 'Modern',
     startingPrice: '₹499',
     priceNumeric: 499,

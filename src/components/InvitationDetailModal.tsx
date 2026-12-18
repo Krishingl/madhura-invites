@@ -1,9 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, Clock, Globe, Sparkles, ArrowRight } from 'lucide-react';
+import { X, Check, Clock, Globe, Sparkles, ArrowRight, DoorOpen, Eye } from 'lucide-react';
 import type { InvitationDesign } from '../data/invitations';
 import { InvitationArtwork } from './InvitationArtwork';
 import { brandLogos } from '../assets/artRegistry';
+import { GateInviteStage, GATE_DEMO_PRESETS } from './GateInviteStage';
+import { weddingMelody } from '../utils/weddingAudio';
 
 interface InvitationDetailModalProps {
   design: InvitationDesign | null;
@@ -16,14 +18,35 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
   onClose,
   onCustomize,
 }) => {
+  const [previewMode, setPreviewMode] = useState<'gate' | 'card'>('gate');
+
   useEffect(() => {
-    if (!design) return;
+    if (!design) {
+      weddingMelody.stop();
+      return;
+    }
+    setPreviewMode(design.gatePresetKey ? 'gate' : 'card');
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        weddingMelody.stop();
+        onClose();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [design, onClose]);
+
+  const handleClose = () => {
+    weddingMelody.stop();
+    onClose();
+  };
+
+  const gateConfig =
+    design?.gatePresetKey
+      ? GATE_DEMO_PRESETS[design.gatePresetKey]
+      : design?.isMarathi
+        ? GATE_DEMO_PRESETS.marathiRoyal
+        : GATE_DEMO_PRESETS.udaipurPalace;
 
   return (
     <AnimatePresence>
@@ -33,7 +56,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#35251F]/65 backdrop-blur-sm"
-          onClick={onClose}
+          onClick={handleClose}
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-design-title"
@@ -44,23 +67,62 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#FFF9F0] border border-[#C8A45D]/50 shadow-[0_28px_70px_rgba(20,10,12,0.35)]"
+            className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#FFF9F0] border border-[#C8A45D]/50 shadow-[0_28px_70px_rgba(20,10,12,0.35)]"
           >
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               aria-label="Close invitation preview"
-              className="sticky top-4 float-right mr-4 mt-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF]/90 border border-[#C8A45D]/50 text-[#35251F] hover:bg-[#671F32] hover:text-[#FFF9F0] transition-colors cursor-pointer"
+              className="sticky top-4 float-right mr-4 mt-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF]/90 border border-[#C8A45D]/50 text-[#35251F] hover:bg-[#671F32] hover:text-[#FFF9F0] transition-colors cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 p-6 sm:p-8">
-              {/* Left: Full Portrait Stationery Preview */}
+              {/* Left: Interactive Gate + Music Preview OR Stationery Card */}
               <div className="md:col-span-5 flex flex-col items-center">
-                <div className="relative w-full max-w-[320px] rounded-2xl overflow-hidden border border-[#C8A45D]/45 shadow-[0_16px_38px_rgba(53,37,31,0.16)]">
-                  <InvitationArtwork design={design} />
+                <div className="mb-4 inline-flex rounded-full bg-[#FFFFFF] border border-[#C8A45D]/40 p-1 shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode('gate')}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      previewMode === 'gate'
+                        ? 'bg-[#671F32] text-[#FFF9F0]'
+                        : 'text-[#6A534A] hover:text-[#35251F]'
+                    }`}
+                  >
+                    <DoorOpen className="h-3.5 w-3.5" />
+                    Gates + Music
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      weddingMelody.stop();
+                      setPreviewMode('card');
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      previewMode === 'card'
+                        ? 'bg-[#671F32] text-[#FFF9F0]'
+                        : 'text-[#6A534A] hover:text-[#35251F]'
+                    }`}
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Stationery Card
+                  </button>
                 </div>
+
+                {previewMode === 'gate' ? (
+                  <GateInviteStage
+                    config={gateConfig}
+                    compact
+                    onBookDesign={() => onCustomize(design)}
+                  />
+                ) : (
+                  <div className="relative w-full max-w-[320px] rounded-2xl overflow-hidden border border-[#C8A45D]/45 shadow-[0_16px_38px_rgba(53,37,31,0.16)]">
+                    <InvitationArtwork design={design} />
+                  </div>
+                )}
+
                 <p className="mt-3 text-[11px] uppercase tracking-widest text-[#6A534A] text-center">
                   Sample preview • Names, dates &amp; language fully customized
                 </p>
@@ -73,6 +135,14 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
                     <span className="rounded-full bg-[#EBCFD0]/65 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#671F32]">
                       {design.category}
                     </span>
+                    {design.isMarathi && (
+                      <span
+                        style={{ fontFamily: 'var(--font-devanagari)' }}
+                        className="rounded-full bg-[#671F32] px-3 py-1 text-xs font-medium text-[#FFF9F0]"
+                      >
+                        मराठी कार्ड उपलब्ध
+                      </span>
+                    )}
                     <span className="rounded-full border border-[#C8A45D]/45 px-3 py-1 text-xs font-medium text-[#35251F]">
                       {design.styleTag} Edition
                     </span>
@@ -163,7 +233,10 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => onCustomize(design)}
+                    onClick={() => {
+                      weddingMelody.stop();
+                      onCustomize(design);
+                    }}
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#671F32] px-7 py-3.5 text-sm font-medium text-[#FFF9F0] shadow-[0_10px_24px_rgba(103,31,50,0.22)] hover:bg-[#4A0C16] transition-all cursor-pointer"
                   >
                     Customize This Design

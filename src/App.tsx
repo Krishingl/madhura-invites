@@ -36,7 +36,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function App() {
   const [activeCategory, setActiveCategory] = useState<InvitationCategory>('All');
   const [selectedDesign, setSelectedDesign] = useState<InvitationDesign | null>(null);
-  const [liveDemoMode, setLiveDemoMode] = useState<LiveDemoMode>('traditional');
+  const [liveDemoMode, setLiveDemoMode] = useState<LiveDemoMode>('website');
   const [orderPrefill, setOrderPrefill] = useState<OrderPrefill | null>(null);
 
   // Smooth scrolling with Lenis (respects prefers-reduced-motion)
@@ -66,6 +66,7 @@ export function App() {
 
   const filteredDesigns = useMemo(() => {
     if (activeCategory === 'All') return INVITATION_DESIGNS;
+    if (activeCategory === 'Marathi') return INVITATION_DESIGNS.filter((d) => d.isMarathi);
     return INVITATION_DESIGNS.filter((d) => d.category === activeCategory);
   }, [activeCategory]);
 

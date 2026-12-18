@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Eye, Sparkles } from 'lucide-react';
+import { Eye, Sparkles, DoorOpen } from 'lucide-react';
 import type { InvitationDesign } from '../data/invitations';
 import { InvitationArtwork } from './InvitationArtwork';
 
@@ -36,32 +36,44 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ design, onViewDe
       >
         <InvitationArtwork design={design} compact />
 
-        {/* Category + Style Pill */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+        {/* Category + Marathi Pill */}
+        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
           <span className="rounded-full bg-[#FFF9F0]/92 backdrop-blur-sm border border-[#C8A45D]/45 px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-[#671F32]">
             {design.category}
           </span>
+          {design.isMarathi && (
+            <span
+              style={{ fontFamily: 'var(--font-devanagari)' }}
+              className="rounded-full bg-[#671F32]/90 backdrop-blur-sm border border-[#C8A45D]/50 px-2.5 py-0.5 text-[10px] font-semibold text-[#FFF9F0]"
+            >
+              मराठी
+            </span>
+          )}
         </div>
 
-        <div className="absolute top-3 right-3">
+        <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-full bg-[#35251F]/80 backdrop-blur-sm px-2.5 py-1 text-[10px] font-medium text-[#E2C685]">
             <Sparkles className="h-2.5 w-2.5" />
             {design.styleTag}
           </span>
+          {design.gatePresetKey && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF9F0]/92 backdrop-blur-sm border border-[#C8A45D]/50 px-2.5 py-0.5 text-[10px] font-semibold text-[#671F32]">
+              <DoorOpen className="h-2.5 w-2.5" />
+              Gates + Music
+            </span>
+          )}
         </div>
       </div>
 
       {/* Card Body */}
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <div className="flex items-start justify-between gap-2">
-            <h3
-              style={{ fontFamily: 'var(--font-serif)' }}
-              className="text-lg sm:text-xl font-semibold text-[#35251F] group-hover:text-[#671F32] transition-colors"
-            >
-              {design.title}
-            </h3>
-          </div>
+          <h3
+            style={{ fontFamily: 'var(--font-serif)' }}
+            className="text-lg sm:text-xl font-semibold text-[#35251F] group-hover:text-[#671F32] transition-colors"
+          >
+            {design.title}
+          </h3>
           <p className="mt-1.5 text-xs sm:text-sm text-[#6A534A] line-clamp-2 leading-relaxed">
             {design.description}
           </p>
@@ -85,8 +97,17 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({ design, onViewDe
             onClick={() => onViewDesign(design)}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF9F0] border border-[#C8A45D] px-4 py-2 text-xs sm:text-sm font-medium text-[#671F32] hover:bg-[#671F32] hover:text-[#FFF9F0] hover:border-[#671F32] transition-all duration-300 cursor-pointer"
           >
-            <Eye className="h-3.5 w-3.5" />
-            View Design
+            {design.gatePresetKey ? (
+              <>
+                <DoorOpen className="h-3.5 w-3.5" />
+                Open Gates
+              </>
+            ) : (
+              <>
+                <Eye className="h-3.5 w-3.5" />
+                View Design
+              </>
+            )}
           </button>
         </div>
       </div>

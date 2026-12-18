@@ -41,7 +41,9 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
                 className="absolute inset-0 rounded-full bg-[#671F32] shadow-[0_6px_16px_rgba(103,31,50,0.22)] -z-0"
               />
             )}
-            <span className="relative z-10">{category}</span>
+            <span className="relative z-10">
+              {category === 'Marathi' ? 'Marathi (मराठी)' : category}
+            </span>
           </button>
         );
       })}
